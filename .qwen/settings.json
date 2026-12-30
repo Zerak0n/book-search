@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(select-string *)",
+      "Bash($d *)",
+      "Bash(foreach-object *)",
+      "Bash(select-object *)",
+      "Bash($d.fullname)",
+      "Bash(recurse *)",
+      "Read(//C:/Users/zerak/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/i-slint-compiler-1.19.1/widgets/interfaces/**)",
+      "Read(//C:/Users/zerak/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/i-slint-compiler-1.19.1/widgets/fluent/**)",
+      "Bash($base='c:\\users\\zerak\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\i-slint-compiler-1.19.1\\widgets')",
+      "Bash($base *)",
+      "Read(//C:/Users/zerak/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/i-slint-compiler-1.19.1/widgets/common/**)",
+      "Bash(cargo check)",
+      "Bash(get-childitem *)",
+      "Bash($c='c:\\users\\zerak\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\i-slint-compiler-1.19.1')",
+      "Bash($c='c:\\users\\zerak\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\i-slint-compiler-1.19.1\\tests')",
+      "Bash(where-object *)",
+      "Bash(pattern *)",
+      "Bash(cargo test)"
+    ]
+  },
+  "$version": 4
+}

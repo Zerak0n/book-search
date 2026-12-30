@@ -1,0 +1,48 @@
+[package]
+name = "book-search"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+# Slint — библиотека для интерфейса
+slint = "1"
+
+# Чтение Excel-файлов .xlsx
+calamine = "0.39"
+
+# SQLite для кэша и поиска
+# bundled означает, что SQLite будет собрана вместе с программой
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Работа с конфигами
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+# Удобная обработка ошибок
+anyhow = "1"
+
+# Даты и время для статуса обновления
+chrono = { version = "0.4", features = ["serde"] }
+
+# Картинка результата для буфера обмена:
+# программа сама рисует строку таблицы и кладёт её в буфер Windows.
+image = "0.25"
+imageproc = "0.25"
+ab_glyph = "0.2"
+arboard = "3"
+
+[build-dependencies]
+# Компилятор Slint-интерфейса на этапе сборки
+slint-build = "1"
+
+# Иконка для Windows-приложения
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
+
+[profile.release]
+# Оптимизации для готового exe
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

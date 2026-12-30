@@ -1,0 +1,150 @@
+import { Button, CheckBox, ListView, Spinner } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+// Одна книга в списке окна обновления.
+export struct BookEntry {
+    name: string,
+    path: string,
+    selected: bool,
+    info: string,
+}
+
+// Отдельное окно пересканирования книг.
+// Вызывается кнопкой «Обновление книг…» из главного окна.
+export component RefreshWindow inherits Window {
+    title: "Обновление книг — Поиск по книгам Excel";
+    preferred-width: 640px;
+    preferred-height: 580px;
+    min-width: 520px;
+    min-height: 440px;
+    default-font-family: "Segoe UI";
+    default-font-size: 14px;
+    background: Theme.window;
+
+    in-out property <[BookEntry]> books;
+    in-out property <string> status-text: "Отметьте книги и нажмите «Обновить».";
+    in-out property <bool> is-busy: false;
+
+    callback refresh-all-clicked();
+    callback refresh-selected-clicked();
+    callback close-clicked();
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        Text {
+            text: "Обновление кэша";
+            font-size: 20px;
+            font-weight: 600;
+            color: Theme.text-main;
+        }
+
+        Text {
+            text: "Программа заново прочитает отмеченные Excel-файлы и обновит поисковый индекс. Сами файлы не изменяются.";
+            font-size: 13px;
+            color: Theme.text-sub;
+            wrap: word-wrap;
+        }
+
+        // Список книг в карточке.
+        Rectangle {
+            vertical-stretch: 1;
+            background: Theme.card;
+            border-color: Theme.card-border;
+            border-width: 1px;
+            border-radius: 8px;
+            clip: true;
+
+            ListView {
+                for book[index] in root.books : Rectangle {
+                    height: 78px;
+                    width: parent.width;
+                    background: Math.mod(index, 2) == 0 ? transparent : Theme.row-alt;
+
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 14px;
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        spacing: 10px;
+                        cross-axis-alignment: center;
+
+                        CheckBox {
+                            checked <=> book.selected;
+                            enabled: !root.is-busy;
+                        }
+
+                        VerticalLayout {
+                            spacing: 2px;
+
+                            Text {
+                                text: book.name;
+                                font-size: 14px;
+                                font-weight: 600;
+                                color: Theme.text-main;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: book.path;
+                                font-size: 11px;
+                                color: Theme.text-sub;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: book.info;
+                                font-size: 11px;
+                                color: Theme.text-sub;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Статус обновления.
+        HorizontalLayout {
+            spacing: 10px;
+            cross-axis-alignment: center;
+
+            if root.is-busy : Spinner {
+                width: 22px;
+                height: 22px;
+                indeterminate: true;
+            }
+
+            Text {
+                text: root.status-text;
+                font-size: 13px;
+                color: Theme.text-sub;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+
+        // Кнопки управления.
+        HorizontalLayout {
+            spacing: 8px;
+
+            Rectangle { horizontal-stretch: 1; }
+
+            Button {
+                text: "Обновить выбранные";
+                enabled: !root.is-busy;
+                clicked => { root.refresh-selected-clicked(); }
+            }
+            Button {
+                text: "Обновить всё";
+                primary: true;
+                enabled: !root.is-busy;
+                clicked => { root.refresh-all-clicked(); }
+            }
+            Button {
+                text: "Закрыть";
+                clicked => { root.close-clicked(); }
+            }
+        }
+    }
+}
