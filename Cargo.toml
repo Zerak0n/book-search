@@ -31,6 +31,7 @@ image = "0.25"
 imageproc = "0.25"
 ab_glyph = "0.2"
 arboard = "3"
+excel-com = "0.1.0"
 
 [build-dependencies]
 # Компилятор Slint-интерфейса на этапе сборки

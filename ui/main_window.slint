@@ -6,6 +6,7 @@ export { RefreshWindow, BookEntry }
 
 export struct SearchResult {
     file: string,
+    file_path: string,   // <-- добавить
     sheet: string,
     row_number: string,
     fragment: string,
@@ -13,6 +14,7 @@ export struct SearchResult {
 
 // Маленькая кнопка-иконка «скопировать картинку строки».
 // После копирования на пару секунд показывает галочку.
+
 component CopyButton inherits Rectangle {
     callback clicked();
     in property <bool> copied: false;
@@ -66,6 +68,39 @@ component CopyButton inherits Rectangle {
     }
 }
 
+// Кнопка-иконка «открыть файл в Excel». По стилю повторяет CopyButton.
+component OpenButton inherits Rectangle {
+    callback clicked();
+
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: touch.has-hover ? Theme.row-hover : transparent;
+
+    // Иконка «открыть»: квадрат + стрелка наружу.
+    Rectangle {
+        x: 6px; y: 8px;
+        width: 12px; height: 12px;
+        border-radius: 2px;
+        border-width: 1.6px;
+        border-color: Theme.text-sub;
+        background: transparent;
+    }
+    Path {
+        x: 7px; y: 6px;
+        width: 16px; height: 16px;
+        commands: "M8 12 L14 6 M14 6 L10 6 M14 6 L14 10";
+        stroke: Theme.text-sub;
+        stroke-width: 1.6px;
+        fill: transparent;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
 export component MainWindow inherits Window {
     title: "Поиск по книгам Excel";
     preferred-width: 1180px;
@@ -103,6 +138,7 @@ export component MainWindow inherits Window {
     callback open-refresh-clicked();
     callback result-clicked(int);
     callback copy-result-clicked(int);
+    callback open-file-clicked(int);
 
     VerticalLayout {
         padding: 20px;
@@ -339,6 +375,10 @@ export component MainWindow inherits Window {
                             CopyButton {
                                 copied: root.copied-row == index;
                                 clicked => { root.copy-result-clicked(index); }
+                            }
+
+                            OpenButton {
+                                clicked => { root.open-file-clicked(index); }
                             }
                         }
                     }

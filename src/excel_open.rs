@@ -6,7 +6,7 @@
 #![allow(unsafe_code)]
 
 use anyhow::{Context, Result};
-use excel_com::{AttachedApplication, ComApartment, OwnedApplication};
+use excel_com::{AttachOptions, AttachedApplication, ComApartment, ExcelSession, OwnedApplication};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
@@ -29,14 +29,16 @@ pub fn open_and_highlight(path: &Path, sheet_name: &str, row: u32) -> Result<()>
     let apartment = ComApartment::sta().context("Не удалось инициализировать COM")?;
 
     // 2. Пытаемся подключиться к уже запущенному Excel, чтобы не открывать новый процесс.
-    let app = match AttachedApplication::attach(&apartment) {
-        Ok(attached) => attached,
-        Err(_) => OwnedApplication::new(&apartment)
-            .context("Не удалось запустить Excel. Убедитесь, что он установлен.")?,
+ let session = match AttachedApplication::attach(&apartment, &AttachOptions::default()) {
+    Ok(attached) => ExcelSession::Attached(attached),
+    Err(_) => ExcelSession::Owned(
+        OwnedApplication::new(&apartment)
+            .context("Не удалось запустить Excel. Убедитесь, что он установлен.")?
+    ),
     };
 
     // 3. Ищем уже открытую книгу с таким путём, иначе открываем.
-    let workbooks = app.workbooks().context("Не удалось получить список книг")?;
+    let workbooks = session.workbooks().context("Не удалось получить список книг")?;
     let mut target_workbook = None;
     for wb in workbooks.iter()? {
         let wb = wb?;

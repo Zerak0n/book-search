@@ -2,6 +2,7 @@
 
 mod config;
 mod db;
+mod excel_open; 
 mod indexer;
 mod result_image;
 mod search;
@@ -382,11 +383,11 @@ fn main() {
                                 .iter()
                                 .map(|item| SearchResult {
                                     file: item.book_name.clone().into(),
+                                    file_path: item.book_path.clone().into(), 
                                     sheet: item.sheet.clone().into(),
                                     row_number: item.row_num.to_string().into(),
-                                    fragment: search::make_fragment(&item.text, &query_lower)
-                                        .into(),
-                                })
+                                    fragment: search::make_fragment(&item.text, &query_lower).into(),
+                                 })
                                 .collect();
 
                             let model = Rc::new(slint::VecModel::from(sl_results));
@@ -520,6 +521,33 @@ fn main() {
             });
         });
     });
+// --------------------------------------------------------
+// Кнопка «Открыть файл» — запускаем Excel и подсвечиваем строку.
+// --------------------------------------------------------
+let open_weak = app_weak.clone();
+let open_store = results_store.clone();
 
+app.on_open_file_clicked(move |index: i32| {
+    if index < 0 {
+           return;
+    }
+
+    let item = match open_store.lock() {
+        Ok(store) => store.get(index as usize).cloned(),
+        Err(_) => None,
+    };
+
+    let Some(item) = item else {
+        return;
+    };
+
+    let path = std::path::Path::new(&item.book_path);
+
+    if let Err(e) = excel_open::open_and_highlight(path, &item.sheet, item.row_num as u32) {
+        if let Some(app) = open_weak.upgrade() {
+            app.set_status_text(format!("Не удалось открыть файл: {e}").into());
+        }
+    }
+});
     app.run().expect("Не удалось запустить окно");
 }
